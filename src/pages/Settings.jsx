@@ -17,8 +17,8 @@ const SECTIONS = [
   { key: 'contact', title: 'Contact', kind: 'object', fields: [
     { name: 'primary', label: 'Primary phone', type: 'tel' },
     { name: 'alternate', label: 'Alternate phone', type: 'tel' },
-    { name: 'whatsappNumber', label: 'WhatsApp number that receives orders', type: 'tel',
-      hint: 'Country code + number, digits only. Example: 919876543210' },
+    { name: 'upiId', label: 'UPI ID for direct customer payments',
+      hint: 'Example: yourname@okaxis. Used by the Pay with UPI button.' },
   ] },
   { key: 'hero', title: 'Home page banner', kind: 'object', fields: [
     { name: 'eyebrow', label: 'Small heading' },

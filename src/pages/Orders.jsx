@@ -15,6 +15,37 @@ function useDebounced(value, ms) {
   return v;
 }
 
+function InlineStatus({ order, permissions, onChanged }) {
+  const notify = useToast();
+  const canWrite = can(permissions, 'orders:write');
+  const mutation = useMutation({
+    mutationFn: status => api.updateOrder(order.id, { status }),
+    onSuccess: () => { notify('Order status updated'); onChanged(); },
+    onError: e => notify(e.message, 'error'),
+  });
+
+  if (!order.allowed_next?.length) {
+    return <span className={`badge ${statusClass(order.status)}`}>{order.status}</span>;
+  }
+
+  return (
+    <select
+      className="inline-status"
+      value={order.status}
+      disabled={!canWrite || mutation.isPending}
+      aria-label={`Update status for order ${order.code}`}
+      onClick={e => e.stopPropagation()}
+      onChange={e => {
+        e.stopPropagation();
+        mutation.mutate(e.target.value);
+      }}
+    >
+      <option value={order.status}>{order.status}</option>
+      {order.allowed_next.map(status => <option key={status} value={status}>{status}</option>)}
+    </select>
+  );
+}
+
 function OrderModal({ order, permissions, onClose, onChanged }) {
   const notify = useToast();
   const canPay = can(permissions, 'orders:payment');
@@ -158,7 +189,7 @@ export default function Orders({ permissions }) {
                 <td data-label="Customer">{o.customer_name}<br /><span className="muted">{o.phone}</span></td>
                 <td data-label="Items" className="items-cell">{o.items.map(i => `${i.name} ×${i.qty}`).join(', ')}</td>
                 <td data-label="Total" className="r">{rupees(o.total)}</td>
-                <td data-label="Status"><span className={`badge ${statusClass(o.status)}`}>{o.status}</span></td>
+                <td data-label="Status"><InlineStatus order={o} permissions={permissions} onChanged={refresh} /></td>
                 <td data-label="Placed" className="muted">{fmtDate(o.created_at)}</td>
               </tr>
             ))}
