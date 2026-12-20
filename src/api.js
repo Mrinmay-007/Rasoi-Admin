@@ -12,7 +12,7 @@ export class ApiError extends Error {
 
 // Field names shown in validation messages
 const FIELD_NAMES = {
-  whatsappNumber: 'WhatsApp number', primary: 'Primary phone', alternate: 'Alternate phone', titleLines: 'Big title',
+  orderSmsNumber: 'Order SMS number', upiId: 'UPI ID', primary: 'Primary phone', alternate: 'Alternate phone', titleLines: 'Big title',
   name: 'Name', tagline: 'Tagline', price: 'Price', rider_phone: 'Delivery person phone', eta: 'Estimated arrival',
   benefits: 'Benefit chips', orderModes: 'Order options', paymentMethods: 'Payment methods', label: 'Option name',
   password: 'Password', new_password: 'New password', username: 'Username', min_order: 'Minimum order',

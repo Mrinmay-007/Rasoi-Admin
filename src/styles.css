@@ -178,3 +178,14 @@ label.check input { width: auto; margin: 0; }
 .show-removed { margin-bottom: 10px; }
 .tag.removed { margin-left: 8px; background: #f1e3e1; color: #8a2a22; }
 @media (prefers-reduced-motion: reduce) { .skeleton, .spin { animation: none; } }
+
+.status-cell { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.btn.out-btn { background: #e6e0ff; border-color: #cfc5ff; color: #4a2fa0; }
+.btn.out-btn:hover { background: #d9d0ff; }
+.btn.block.out-btn { margin: 4px 0 10px; }
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.panel-head h2 { margin: 0; }
+.panel.editing { border-color: var(--red); }
+.view-row { display: flex; justify-content: space-between; gap: 14px; padding: 7px 0; border-bottom: 1px dashed #f0e6d8; font-size: 14px; }
+.view-row b { text-align: right; word-break: break-word; font-weight: 600; }
+.view-list { margin: 0; padding-left: 18px; font-size: 14px; }

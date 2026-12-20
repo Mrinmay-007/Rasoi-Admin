@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { LuChevronLeft, LuChevronRight, LuRefreshCw, LuTrash2 } from 'react-icons/lu';
+import { LuBike, LuChevronLeft, LuChevronRight, LuRefreshCw, LuTrash2 } from 'react-icons/lu';
 import { api, fmtDate, rupees } from '../api.js';
-import { FINAL_STATUSES, ORDER_STATUSES, PAYMENT_STATUSES, can, statusClass } from '../constants.js';
+import { FINAL_STATUSES, ORDER_STATUSES, OUT_FOR_DELIVERY, PAYMENT_STATUSES, can, statusClass } from '../constants.js';
 import Modal from '../components/Modal.jsx';
 import { TableSkeleton } from '../components/Skeleton.jsx';
 import { useToast } from '../components/Toast.jsx';
@@ -28,21 +28,28 @@ function InlineStatus({ order, permissions, onChanged }) {
     return <span className={`badge ${statusClass(order.status)}`}>{order.status}</span>;
   }
 
+  // Home-delivery orders only: the server offers 'Out for delivery' for them (never for pickups), so a one-tap button is safe.
+  const canGoOut = canWrite && order.is_delivery && order.allowed_next.includes(OUT_FOR_DELIVERY);
+
   return (
-    <select
-      className="inline-status"
-      value={order.status}
-      disabled={!canWrite || mutation.isPending}
-      aria-label={`Update status for order ${order.code}`}
-      onClick={e => e.stopPropagation()}
-      onChange={e => {
-        e.stopPropagation();
-        mutation.mutate(e.target.value);
-      }}
-    >
-      <option value={order.status}>{order.status}</option>
-      {order.allowed_next.map(status => <option key={status} value={status}>{status}</option>)}
-    </select>
+    <span className="status-cell" onClick={e => e.stopPropagation()}>
+      <select
+        className="inline-status"
+        value={order.status}
+        disabled={!canWrite || mutation.isPending}
+        aria-label={`Update status for order ${order.code}`}
+        onChange={e => mutation.mutate(e.target.value)}
+      >
+        <option value={order.status}>{order.status}</option>
+        {order.allowed_next.map(status => <option key={status} value={status}>{status}</option>)}
+      </select>
+      {canGoOut && (
+        <button type="button" className="btn sm out-btn" disabled={mutation.isPending}
+          onClick={() => mutation.mutate(OUT_FOR_DELIVERY)}>
+          <LuBike aria-hidden="true" />Out for delivery
+        </button>
+      )}
+    </span>
   );
 }
 
@@ -83,7 +90,7 @@ function OrderModal({ order, permissions, onClose, onChanged }) {
           <h3>Customer</h3>
           <p><b>{order.customer_name}</b><br />
             <a href={`tel:${order.phone}`}>{order.phone}</a></p>
-          <p className="muted">{order.mode}<br />{order.address || '—'}</p>
+          <p className="muted">{order.mode}{order.is_delivery ? ' (home delivery)' : ' (pickup)'}<br />{order.address || '—'}</p>
           {order.delivery_contact && <p className="muted">Delivery contact given: {order.delivery_contact}</p>}
           <h3>Items</h3>
           <table className="mini">
@@ -107,6 +114,11 @@ function OrderModal({ order, permissions, onClose, onChanged }) {
               {order.allowed_next.length ? 'Orders move one step at a time, and can be cancelled until they are finished.' : 'This order is finished.'}
             </small>
           </label>
+          {order.is_delivery && order.allowed_next.includes(OUT_FOR_DELIVERY) && f.status !== OUT_FOR_DELIVERY && (
+            <button type="button" className="btn out-btn block" onClick={() => setF(x => ({ ...x, status: OUT_FOR_DELIVERY }))}>
+              <LuBike aria-hidden="true" />Mark as out for delivery
+            </button>
+          )}
           <label>Payment
             <select value={f.payment_status} onChange={set('payment_status')} disabled={!canPay}>
               {PAYMENT_STATUSES.map(s => <option key={s}>{s}</option>)}
